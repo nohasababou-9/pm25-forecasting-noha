@@ -1,0 +1,13 @@
+{
+ "s01_audit": 2.5,
+ "s02_outliers_coherence": 9.1,
+ "s03_prepare_split": 5.0,
+ "s04_cv_temporal": 133.0,
+ "s05_random_spatial": 247.2,
+ "s06_final_test": 37.7,
+ "s07_ablation_sensitivity": 306.5,
+ "s08_consolidate_stats": 3.4,
+ "s09_explain": 93.4,
+ "s10_figures_exports": 3.6,
+ "s11_latex_assets": 0.6
+}

@@ -1,0 +1,8 @@
+method,n_flagged,pct,n_flagged_high_side,n_flagged_gt_100ugm3
+IQR global (log),448,1.1091030624118041,140,37
+IQR per station (log),671,1.6611789171391083,282,37
+IQR per station k=3,60,0.14854058871586662,49,34
+Z-score |z|>3 (log),178,0.44067041319040423,80,37
+Robust Z per station,215,0.532270442898522,115,37
+Isolation Forest 1%,404,1.000173297353502,155,4
+LOF 1%,404,1.000173297353502,269,37

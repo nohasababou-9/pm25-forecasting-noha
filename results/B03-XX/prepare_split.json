@@ -1,0 +1,59 @@
+{
+  "n_clean": 40373,
+  "n_dev": 31153,
+  "n_test": 9220,
+  "target": "pm25 (ug/m3), one-day-ahead forecast per station",
+  "predictors_excluded": {
+    "id": "identifier (grouping only)",
+    "sensor_name": "identifier",
+    "row_id": "traceability only",
+    "datetime_utc": "redundant with date",
+    "latitude/longitude": "kept for spatial analysis/maps only; not predictors (station-specific AR/MA models; spatial CV forbids coordinates)",
+    "spike_error / n_methods": "cleaning metadata"
+  },
+  "n_eligible_stations": 14,
+  "selected_stations": [
+    93,
+    18,
+    23,
+    50,
+    97,
+    99,
+    103,
+    34,
+    91,
+    90
+  ],
+  "selection_rule": "n_dev >= 250, n_test >= 60 and longest development gap <= 180 days (clean observations); then the 3 most-observed stations per region",
+  "selected_by_region": {
+    "Andalusia": 3,
+    "Catalonia": 3,
+    "Levante": 2,
+    "Sardinia": 2
+  },
+  "n_spatial_blocks_10km": 28,
+  "leakage_assertions_passed": true,
+  "fold_jaccard_vs_shared": [
+    1.0,
+    0.999,
+    0.999,
+    1.0,
+    0.999
+  ],
+  "acf_lag1_median": 0.3385968353767245,
+  "pacf_lag1_median": 0.4303235545852043,
+  "pacf_lag2_median": 0.01678331532226805,
+  "adf_stationary_share": 1.0,
+  "kpss_reject_share": 0.2,
+  "ljungbox_reject_share": 1.0,
+  "coverage_selected_median": 0.5558295037951154,
+  "own_lag_spearman_median": {
+    "1": 0.601,
+    "2": 0.422,
+    "3": 0.287,
+    "7": 0.217
+  },
+  "month_effect_sig_share": 1.0,
+  "dow_effect_sig_share": 0.1,
+  "pipeline_unit_test_passed": true
+}

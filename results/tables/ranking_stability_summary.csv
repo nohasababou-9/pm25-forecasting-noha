@@ -1,0 +1,6 @@
+comparison,model,n,rho_median,share_rho_gt_0_8,jaccard_top5_mean,share_top5_gt_60
+across folds (same station),ARMAX lag0 (permutation),100,0.5,0.04,0.4918650793650794,0.32
+across folds (same station),ARMAX lag1 (permutation),100,0.14285714285714285,0.0,0.31246031746031744,0.05
+across models (lag1 vs lag0),ARMAX,50,0.3021978021978022,0.02,0.3381746031746032,0.14
+across stations (fold-averaged),ARMAX lag0 (permutation),45,0.5494505494505494,0.06666666666666667,0.5425925925925925,0.4666666666666667
+across stations (fold-averaged),ARMAX lag1 (permutation),45,0.3131868131868132,0.0,0.36772486772486773,0.06666666666666667

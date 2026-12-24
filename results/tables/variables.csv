@@ -1,0 +1,16 @@
+variable,meaning,type,unit
+date,Observation day (daily mean),temporal,-
+datetime_utc,Same day at 00:00 UTC (redundant with date),temporal,UTC
+id,Station identifier (integer key),categorical (identifier),-
+sensor_name,Station name,categorical (identifier),-
+latitude,Station latitude,spatial,deg N
+longitude,Station longitude,spatial,deg E
+pm25 / target,Daily surface PM2.5 concentration (TARGET),numeric,ug/m3
+AOD,"Aerosol optical depth (satellite/reanalysis, grid cell)",numeric,-
+NO2,Sentinel-5P tropospheric NO2 column,numeric,mol/m2
+CO,Sentinel-5P CO column,numeric,mol/m2
+O3,Sentinel-5P O3 column,numeric,mol/m2
+temperature_celsius,"2 m air temperature (reanalysis, grid cell)",numeric,deg C
+pressure_mb,"Surface pressure (reanalysis, grid cell)",numeric,mbar
+wind_u,Zonal wind component (grid cell),numeric,m/s
+wind_v,Meridional wind component (grid cell),numeric,m/s

@@ -1,0 +1,27 @@
+item,value
+python,3.13.18
+numpy,2.5.3
+pandas,3.0.5
+scipy,1.18.1
+sklearn,1.9.1
+statsmodels,0.15.0
+platform,Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39
+cpu_count,2
+seed,42
+runtime_s::s01_audit,2.5
+runtime_s::s02_outliers_coherence,9.1
+runtime_s::s03_prepare_split,5.0
+runtime_s::s04_cv_temporal,133.0
+runtime_s::s05_random_spatial,247.2
+runtime_s::s06_final_test,37.7
+runtime_s::s07_ablation_sensitivity,306.5
+runtime_s::s08_consolidate_stats,3.4
+runtime_s::s09_explain,93.4
+runtime_s::s10_figures_exports,3.6
+runtime_s::s11_latex_assets,0.6
+dev_period,<= 2024-12-31
+test_period,">= 2025-01-01 (not reported in Part 2)"
+gap_days,3
+search_budget_per_station_fold,30 candidates (limit 50)
+run_date,2026-12-21
+config_hash,8330a4022c08
