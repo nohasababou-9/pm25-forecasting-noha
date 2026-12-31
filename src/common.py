@@ -10,7 +10,6 @@ import numpy as np
 import pandas as pd
 
 SEED = 42
-FINAL = os.environ.get("FINAL_EVAL") == "1"   # set by run_all.py --final; Part 2 never evaluates the test period
 random.seed(SEED); np.random.seed(SEED)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,7 +29,7 @@ PM_MIN_EXCL, PM_MAX_EXCL = 0.0, 500.0     # brief 5.1: remove PM2.5 <= 0 or >= 5
 MIN_OBS_STATION = 100                      # stations with fewer valid observations are excluded
 DEV_END = pd.Timestamp("2024-12-31")       # last development day; 2025-01-01 -> test (shared protocol)
 TEST_START = pd.Timestamp("2025-01-01")
-GAP_DAYS = 3                               # gap (days) between a training block and its validation block (3 days, as in the accepted Part 1)
+GAP_DAYS = 3                               # gap (days) between a training block and its validation block (Part 1 used 1 day; see report Section 2)
 # validation blocks of the shared temporal protocol (first day of each block)
 VAL_STARTS = [pd.Timestamp(d) for d in ("2019-05-04", "2020-10-25", "2021-11-08", "2023-03-30", "2024-02-21")]
 
@@ -96,19 +95,12 @@ def config_hash() -> str:
     return hashlib.sha256(json.dumps(cfg).encode()).hexdigest()[:12]
 
 
-def _ram_gb():
-    try:
-        return round(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1e9, 1)
-    except (AttributeError, ValueError, OSError):   # not available on Windows
-        return "unknown"
-
-
 def env_info() -> dict:
     import sklearn, scipy, statsmodels
     return {"python": platform.python_version(), "numpy": np.__version__, "pandas": pd.__version__,
             "scipy": scipy.__version__, "sklearn": sklearn.__version__, "statsmodels": statsmodels.__version__,
-            "platform": platform.platform(), "cpu_count": os.cpu_count(), "machine": platform.machine(), "processor": platform.processor() or "unknown",
-            "ram_gb": _ram_gb(), "seed": SEED, "run_date": pd.Timestamp.now().strftime("%Y-%m-%d"), "config_hash": config_hash()}
+            "platform": platform.platform(), "cpu_count": os.cpu_count(), "seed": SEED,
+            "run_date": pd.Timestamp.now().strftime("%Y-%m-%d"), "config_hash": config_hash()}
 
 
 def temporal_blocks():

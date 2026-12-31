@@ -19,13 +19,11 @@ Gs = G.copy(); Gs["order"] = Gs["order"].astype(str)
 timing = Gs.rename(columns={"family": "model", "scheme": "sc"}); timing["scheme"] = np.where(timing.sc == "station", "temporal_station", "temporal_global")
 T = T.merge(timing[["scheme", "station", "fold", "model", "order", "fit_time_s", "infer_time_s", "n_params", "aic", "bic"]], on=["scheme", "station", "fold", "model", "order"], how="left")
 R = pd.read_csv(RES / "cv_random_station_fold.csv"); S = pd.read_csv(RES / "cv_spatial_station_fold.csv")
-Te = pd.DataFrame()
-if FINAL:
-    Tt = pd.read_csv(RES / "test_predictions.csv"); trows = []
-    info = pd.read_csv(RES / "final_models_info.csv")
-    for (st, mo, od), d in Tt.groupby(["station", "model", "order"]):
-        trows.append({"scheme": "test", "station": st, "fold": 0, "model": mo, "order": od, **metrics(d.y, d.pred)})
-    Te = pd.DataFrame(trows).merge(info[["station", "model", "order", "fit_time_s", "infer_time_s", "n_params", "aic", "bic", "serialized_bytes"]], on=["station", "model", "order"], how="left")
+Tt = pd.read_csv(RES / "test_predictions.csv"); trows = []
+info = pd.read_csv(RES / "final_models_info.csv")
+for (st, mo, od), d in Tt.groupby(["station", "model", "order"]):
+    trows.append({"scheme": "test", "station": st, "fold": 0, "model": mo, "order": od, **metrics(d.y, d.pred)})
+Te = pd.DataFrame(trows).merge(info[["station", "model", "order", "fit_time_s", "infer_time_s", "n_params", "aic", "bic", "serialized_bytes"]], on=["station", "model", "order"], how="left")
 ALLR = pd.concat([T, R, S, Te], ignore_index=True)
 ALLR.to_csv(RES / "results.csv", index=False)
 
@@ -73,7 +71,7 @@ def paired(a, b, label):
     out["share_first_better"] = float((d < 0).mean()); return out
 
 comp = []
-for sc, level in [("temporal_station", "fold"), ("temporal_station", "station-fold unit"), ("temporal_global", "fold"), ("spatial", "fold"), ("spatial", "station-fold unit"), ("spatial_blocked", "station-fold unit"), ("random", "station-fold unit")]+ ([("test", "station")] if FINAL else []):
+for sc, level in [("temporal_station", "fold"), ("temporal_station", "station-fold unit"), ("temporal_global", "fold"), ("spatial", "fold"), ("spatial", "station-fold unit"), ("spatial_blocked", "station-fold unit"), ("random", "station-fold unit"), ("test", "station")]:
     if level == "fold": X = F[F.scheme == sc].pivot(index="fold", columns="model", values="RMSE")
     else: X = ALLR[ALLR.scheme == sc].pivot_table(index=["station", "fold"], columns="model", values="RMSE")
     X = X.dropna(); rows_ = []

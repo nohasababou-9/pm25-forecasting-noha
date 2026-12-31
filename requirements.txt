@@ -1,10 +1,12 @@
-# Python 3.13.18
+# Python 3.13.18 (recorded run; see results/experiments.csv)
+# exact versions used in the recorded run
 numpy==2.5.3
 pandas==3.0.5
 scipy==1.18.1
 scikit-learn==1.9.1
 statsmodels==0.15.0
-# versions below were not logged in the recorded run
 matplotlib==3.11.2
 joblib==1.6.0
-Jinja2==3.1.6
+# used by app/app.py only; versions were not recorded in the run log
+streamlit
+plotly

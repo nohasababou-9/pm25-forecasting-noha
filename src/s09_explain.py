@@ -56,8 +56,7 @@ def job(sid):
 if __name__ == "__main__":
     FI = pd.concat(Parallel(n_jobs=2)(delayed(job)(s) for s in sel)); FI.to_csv(RES / "feature_importance.csv", index=False)
     # final-model standardised parameters (dimensionless AR/MA coefficients) with analytical 95% CI
-    if FINAL:
-        co = pd.read_csv(RES / "final_coefficients.csv"); co[co.param.str.startswith(("ar.", "ma."))].to_csv(TAB / "final_arma_coefficients.csv", index=False)
+    co = pd.read_csv(RES / "final_coefficients.csv"); co[co.param.str.startswith(("ar.", "ma."))].to_csv(TAB / "final_arma_coefficients.csv", index=False)
     # ---- ranking stability (ARMAX permutation importance)
     rows = []; ax = FI[FI.model.str.startswith("ARMAX")]
     for mo, d in ax.groupby("model"):
@@ -87,27 +86,26 @@ if __name__ == "__main__":
     kn = knf.groupby("feature").importance_dRMSE.agg(median="median", q25=lambda s: s.quantile(.25), q75=lambda s: s.quantile(.75), count="count", share_exploding=lambda s: (s.abs() > 50).mean()).reset_index(); kn.to_csv(TAB / "knockout_importance_summary.csv", index=False)
     print(sm.round(3).to_string()); print(g[g.model.str.contains("lag1")].sort_values("mean", ascending=False).round(4).to_string()); print(kn.round(3))
 
-    if FINAL:
-        # ---- local explanations on the test period: term contributions for the 3 best families
-        T = pd.read_csv(RES / "test_predictions.csv", parse_dates=["date"]); info = pd.read_csv(RES / "final_models_info.csv")
-        summ = pd.read_csv(RES / "results_summary.csv"); rank = summ[(summ.scheme == "temporal_station") & summ.model.isin(FAMILIES)].sort_values("RMSE_mean_over_folds").model.tolist()[:3]
-        ref = T[T.model == rank[0]].copy(); ref["abs_err"] = (ref.y - ref.pred).abs()
-        cases = {"low (<10)": ref[ref.y < 10].sample(1, random_state=SEED).iloc[0], "medium (10-25)": ref[(ref.y >= 10) & (ref.y < 25)].sample(1, random_state=SEED).iloc[0],
-                 "high (25-50)": ref[(ref.y >= 25) & (ref.y < 50)].sample(1, random_state=SEED).iloc[0]}
-        if (ref.y > 50).any(): cases["extreme (>50)"] = ref[ref.y > 50].sort_values("y", ascending=False).iloc[0]
-        cases["largest error"] = ref.sort_values("abs_err", ascending=False).iloc[0]
-        rows = []
-        for cname, c in cases.items():
-            sid, dt = int(c.station), c.date; y, _, _ = station_grid(tsd, sid); TE = DEV_END - pd.Timedelta(days=GAP_DAYS); yfull = y.copy(); yfull.loc[TE + pd.Timedelta(days=1):DEV_END] = np.nan
-            prev = y.loc[:dt - pd.Timedelta(days=1)].dropna(); last_obs, age = prev.iloc[-1], (dt - prev.index[-1]).days
-            for mo in rank + ["Persistence", "TrainMean"]:
-                pr = T[(T.station == sid) & (T.model == mo) & (T.date == dt)].pred.iloc[0]
-                rec = {"case": cname, "station": sid, "date": dt.date(), "observed": c.y, "model": mo, "prediction": pr, "error": c.y - pr, "last_observed_value": last_obs, "age_of_last_obs_days": age}
-                if mo in FAMILIES:
-                    o = eval(info[(info.station == sid) & (info.model == mo)].order.iloc[0]); r = fit(y.loc[:TE], o); full = pred_with_params(yfull, o, r.params.values, dt, dt).iloc[0]
-                    for i, nm in enumerate(r.params.index):
-                        if nm.startswith(("ar.", "ma.")):
-                            pp = r.params.values.copy(); pp[i] = 0.0; rec[f"contribution_{nm}"] = full - pred_with_params(yfull, o, pp, dt, dt).iloc[0]
-                    rec["intercept_mean_level"] = float(r.params.get("const", np.nan))
-                rows.append(rec)
-        pd.DataFrame(rows).to_csv(TAB / "local_explanations_test.csv", index=False); print(pd.DataFrame(rows)[["case", "station", "date", "observed", "model", "prediction", "error", "last_observed_value", "age_of_last_obs_days"]].round(2).to_string())
+    # ---- local explanations on the test period: term contributions for the 3 best families
+    T = pd.read_csv(RES / "test_predictions.csv", parse_dates=["date"]); info = pd.read_csv(RES / "final_models_info.csv")
+    summ = pd.read_csv(RES / "results_summary.csv"); rank = summ[(summ.scheme == "temporal_station") & summ.model.isin(FAMILIES)].sort_values("RMSE_mean_over_folds").model.tolist()[:3]
+    ref = T[T.model == rank[0]].copy(); ref["abs_err"] = (ref.y - ref.pred).abs()
+    cases = {"low (<10)": ref[ref.y < 10].sample(1, random_state=SEED).iloc[0], "medium (10-25)": ref[(ref.y >= 10) & (ref.y < 25)].sample(1, random_state=SEED).iloc[0],
+             "high (25-50)": ref[(ref.y >= 25) & (ref.y < 50)].sample(1, random_state=SEED).iloc[0]}
+    if (ref.y > 50).any(): cases["extreme (>50)"] = ref[ref.y > 50].sort_values("y", ascending=False).iloc[0]
+    cases["largest error"] = ref.sort_values("abs_err", ascending=False).iloc[0]
+    rows = []
+    for cname, c in cases.items():
+        sid, dt = int(c.station), c.date; y, _, _ = station_grid(tsd, sid); TE = DEV_END - pd.Timedelta(days=GAP_DAYS); yfull = y.copy(); yfull.loc[TE + pd.Timedelta(days=1):DEV_END] = np.nan
+        prev = y.loc[:dt - pd.Timedelta(days=1)].dropna(); last_obs, age = prev.iloc[-1], (dt - prev.index[-1]).days
+        for mo in rank + ["Persistence", "TrainMean"]:
+            pr = T[(T.station == sid) & (T.model == mo) & (T.date == dt)].pred.iloc[0]
+            rec = {"case": cname, "station": sid, "date": dt.date(), "observed": c.y, "model": mo, "prediction": pr, "error": c.y - pr, "last_observed_value": last_obs, "age_of_last_obs_days": age}
+            if mo in FAMILIES:
+                o = eval(info[(info.station == sid) & (info.model == mo)].order.iloc[0]); r = fit(y.loc[:TE], o); full = pred_with_params(yfull, o, r.params.values, dt, dt).iloc[0]
+                for i, nm in enumerate(r.params.index):
+                    if nm.startswith(("ar.", "ma.")):
+                        pp = r.params.values.copy(); pp[i] = 0.0; rec[f"contribution_{nm}"] = full - pred_with_params(yfull, o, pp, dt, dt).iloc[0]
+                rec["intercept_mean_level"] = float(r.params.get("const", np.nan))
+            rows.append(rec)
+    pd.DataFrame(rows).to_csv(TAB / "local_explanations_test.csv", index=False); print(pd.DataFrame(rows)[["case", "station", "date", "observed", "model", "prediction", "error", "last_observed_value", "age_of_last_obs_days"]].round(2).to_string())

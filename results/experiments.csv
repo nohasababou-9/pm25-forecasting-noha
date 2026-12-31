@@ -20,7 +20,7 @@ runtime_s::s09_explain,93.4
 runtime_s::s10_figures_exports,3.6
 runtime_s::s11_latex_assets,0.6
 dev_period,<= 2024-12-31
-test_period,">= 2025-01-01 (not reported in Part 2)"
+test_period,">= 2025-01-01 (used once, after all selections)"
 gap_days,3
 search_budget_per_station_fold,30 candidates (limit 50)
 run_date,2026-12-21

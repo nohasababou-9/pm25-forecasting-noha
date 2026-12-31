@@ -1,33 +1,44 @@
 # PM2.5 forecasting with AR / MA / ARMA / ARIMA — M1 Data Science mini-project
 
-Members: TALEB Razika, SABABOU Noha Tammela, YACEF Shiraz Zouina (Group 3), AYAD Sarah (Group 1); professor BELATTAR Khadidja. Edit `report/authors.tex` to change them.
+Members: TALEB Razika, SABABOU Noha Tammela, YACEF Shiraz Zouina (Group 3), AYAD Sarah (Group 1). Professor: BELATTAR Khadidja.
 
-## Layout
-- `data/` raw file (`combined_gee_pm25.csv`), shared teacher files (`shared/`), cleaned file (`clean_pm25.csv`), GEE daily covariates. The data files are not in Git (see Data).
-- `src/` pipeline `s01`…`s11` (audit, outliers/coherence, splits, temporal CV, random/spatial CV, final test, ablation, statistics, explainability, figures, LaTeX assets).
-- `results/` CSV/JSON outputs (copies in `results/B03-XX/` and `results/consolidated/`), `tables/`, `figures/`.
-- `report/` LaTeX (`part2.tex` = Part 2 report, PDF included).
+## Contents
+- `report/part2.pdf` — Part 2 report (data analysis, cleaning and validation design; 18 pages). Test period not evaluated.
+- `report/final.pdf` — Final report (complete mini-project; 25 pages).
+- `src/` — pipeline `s01`…`s10` plus `common.py`, `models.py`, `tsdata.py`, `experiments.py`.
+- `results/` — CSV and JSON outputs; `results/tables/` (tables), `results/figures/` (figures).
+- `app/app.py` — Streamlit interface (10 pages).
+- `data/` — input files and the cleaned file written by the pipeline.
+- `run_all.py` — runs the pipeline end to end.
+
+The LaTeX sources are not included; the two PDFs are the report deliverables.
 
 ## Data
-Source: Kaggle, TODO_ADD_DATASET_LINK. Before running, place these files:
-- `data/combined_gee_pm25.csv`
-- `data/gee_features_daily.csv`
-- `data/shared/shared_cleaned_dataset.csv`, `folds_temporal.json`, `folds_spatial.json`, `folds_standard.json`
+Source: Kaggle, "Air Quality Mediterranean Basin 2016–2026": https://www.kaggle.com/datasets/sarahameziane/air-quality-mediterranean-basin20162026/
 
-`data/clean_pm25.csv` is created by the pipeline.
+Place these files in `data/` before running:
+- `combined_gee_pm25.csv` (raw ground measurements merged with Google Earth Engine covariates)
+- `gee_features_daily.csv`
+- `shared/shared_cleaned_dataset.csv`, `shared/folds_temporal.json`, `shared/folds_spatial.json`, `shared/folds_standard.json` (teacher files)
 
-## Reproduce (Python 3.13.18)
+`clean_pm25.csv` is written by the pipeline.
+
+## Reproduce
 ```
-git clone TODO_ADD_REPOSITORY_URL pm25 && cd pm25
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python run_all.py --no-latex       # recorded run: about 15 min on 2 CPUs, including a test step now skipped
-cd report && pdflatex part2.tex    # run 3 times
+python run_all.py
+streamlit run app/app.py           # optional interface
 ```
+The recorded run used Python 3.13.18 on 2 CPUs and took about 14 minutes (`results/timings.json`). Seed 42 everywhere; every model order is selected by AIC on the training window only.
 
-## Test period
-Test results (>= 2025-01-01) are not part of the Part 2 package. `python run_all.py --final` evaluates them, for the final deliverable only. Seed 42; orders are selected by AIC on the training window only.
+## Method in brief
+- Cleaning: PM2.5 ≤ 0 or ≥ 500 µg m⁻³ removed (735 rows); stations with fewer than 100 valid days removed (40,393 rows, 80 stations, identical to the shared file). 20 isolated spikes are then set to missing for training only (40,373 values).
+- Ten stations in four regions selected by a rule fixed in advance (`results/tables/selected_stations.csv`).
+- Models: AR, MA, ARMA and ARIMA per station, with 30 candidate orders per station and fold. ARMAX (GEE covariates) is compared with ARMA on the validation blocks only (ablation). SARIMA and SARIMAX were not run. The full list is in Section 7.1 of the Final report.
+- Validation: station-wise expanding windows with a 3-day gap (the project brief asks for 1 day; the reason is in the Part 2 report, Section 4). Spatial, cluster-blocked and random schemes are diagnostics.
+- Test period: 2025-01-01 to 2026-04-06, evaluated once in `s06_final_test.py`. Part 2 results do not include it.
 
-## Assumptions
-Reports are in English (as in the project description). Sentinel removal and the 100-valid-day station filter reproduce the teacher's shared dataset exactly (40,393 rows, 80 stations). Setting 20 isolated spikes to missing then leaves 40,373 valid target values.
+## Verification
+The figures and tables in both PDFs were checked against the files in `results/` (summary tables, paired comparisons, ablation, test metrics, cleaning counts). Section 2 of the Final report (review of Part 1) describes an earlier package and was not re-checked here. Rerunning `python src/s10_figures_exports.py` reproduces every CSV and JSON table in `results/` exactly (the environment log is updated with the run's date and configuration hash).
